@@ -1,4 +1,6 @@
 import { cutoff, spots } from './data.mjs';
+import { mountMap } from './map.mjs';
+import { publicMap } from './mapdata.mjs';
 import { summarize } from './stats.mjs';
 
 import {member} from './local.mjs';
@@ -28,15 +30,26 @@ const clock = new Intl.DateTimeFormat('zh-CN', {
 const stamp = ms => clock.format(ms).replace('/','-');
 const endTime = cutoff.slice(0,16).replace('T',' ');
 let query = '', selected = 'reports', days = 7, spot, stats;
-let returnTo;
+let returnTo,homeMap,detailMap,highlight;
+const mapContent='<div class="pins"></div><span class="map-status" role="status"></span>';
+const demoLabel='<p class="map-key">演示钓点·虚构 <span>虚线圈仅示野点范围</span></p>';
+function openPoint(id) {
+  returnTo='.spot[href="#'+id+'"]';
+  highlight=id;
+  location.hash=id;
+}
+function closeMap() {
+  detailMap?.destroy();
+  dialog.querySelector('.locate')?.remove();
+  detailMap=undefined;
+}
+dialog.addEventListener('close',()=>{if(!dialog.open)closeMap();});
 
 function search() {
   const term = query.trim();
   const matches = spots.filter(s => [s.name,s.type,s.area,s.feature,'杭州'].some(t => t.includes(term)));
-  app.querySelector('.pins').innerHTML = matches.map(s => `
-    <a class="pin ${s.id}" href="#${s.id}" aria-label="演示地图 · ${s.name}">
-      <span>${s.name}</span><b>${spots.indexOf(s)+1}</b>
-    </a>`).join('');
+  homeMap.update(publicMap(matches,!term),highlight);
+  app.querySelector('.map-key span').hidden=!!term;
   app.querySelector('#total').textContent = matches.length + ' 处';
   app.querySelector('#list').innerHTML = matches.map(s => {
     const info = summarize(all(),s.id,7,cutoff);
@@ -50,13 +63,14 @@ function search() {
 }
 
 function home() {
+  homeMap?.destroy();
   app.innerHTML = `
     <header><img width="38" height="38" src="art/mark.svg" alt="">
     <h1>钓鱼佬</h1><small>演示</small><span>${icon('pin')}杭州</span></header>
     <label class="search">${icon('search')}<input type="search" maxlength="60" aria-label="搜索钓点、水域或城区" placeholder="搜索钓点、水域或城区"></label>
     <div class="explore">
-      <section class="map" aria-label="杭州演示水域示意图">
-        <div class="pins"></div><span>演示水域图 · 不可导航</span>
+      <section class="map-wrap" aria-label="杭州钓点地图">
+        <div class="map">${mapContent}</div>${demoLabel}
       </section>
       <section class="locations">
       <h2>杭州钓点<span id="total" role="status"></span></h2>
@@ -64,9 +78,10 @@ function home() {
       <footer>虚构钓点与合成记录，无需定位。<br>
       截至 ${endTime} · 北京时间</footer></section>
     </div>`;
+  homeMap=mountMap(app.querySelector('.map'),openPoint);
   const input = app.querySelector('input');
   input.value = query;
-  input.oninput = () => { query=input.value; search(); };
+  input.oninput = () => { query=input.value; highlight=undefined; search(); };
   search();
 }
 
@@ -95,7 +110,7 @@ function reports() {
       ${enough ? '' : '<aside><b>样本不足</b> 满 5 个渔获钓次且有 3 位钓友才展示排名。</aside>'}
       <h3>${enough ? '按报告尾数排序' : '最近公开记录'} · 演示</h3>
       <div class="entries ${enough?'ranking':''}">${results || '<p class="empty">近 7 天暂无公开记录，试试近 30 天。</p>'}</div>
-      <p class="note">点记录看演示证据帖。尾数来自模拟上报，不代表水域鱼量。</p>
+      <p class="note">点条目定位钓点并看演示证据。尾数来自模拟上报，不代表水域鱼量。</p>
     </section>
     <section class="clue"><h3>外站推荐线索<small>演示</small></h3>
       <p>${spot.clue}</p><p class="note">虚构来源 · ${spot.name} · ${spot.date} · 不计入统计</p></section>`;
@@ -126,16 +141,30 @@ function detail(focus) {
 }
 
 function evidence(entries) {
+  closeMap();
+  highlight=spot.id;
   dialog.innerHTML = `<h2 id="title">鱼获证据帖<small>演示</small></h2>
     <p>${spot.name} · 近 ${days} 天</p>
+    <div class="map locate">${mapContent}</div>
+    <p class="map-key">演示钓点·虚构 <a href="#pin">展开地图 →</a></p>
     ${entries.map(r=>`<div class="proof">${line(r)}</div>`).join('')}
     <p class="note">合成记录，模拟照片及鱼种核验。仅展示授权公开内容。<br>统计截止 ${endTime}（北京时间）</p>
     <button class="action" autofocus>关闭</button>`;
   dialog.querySelector('button').onclick = () => dialog.close();
   dialog.showModal();
+  const showPoint=()=>dialog.close();
+  const map=dialog.querySelector('.map');
+  detailMap=mountMap(map,showPoint);
+  detailMap.update(publicMap([spot],false),spot.id);
+  map.addEventListener('click',event=>{
+    if(event.target.closest('.pin')) { event.preventDefault(); showPoint(); }
+  });
 }
 
 function route() {
+  homeMap?.destroy();
+  homeMap=undefined;
+  closeMap();
   unmount();
   release();
   if (dialog.open) dialog.close();
@@ -166,7 +195,10 @@ function route() {
 app.addEventListener('click', event => {
   const el = event.target.closest('a,button');
   if (!el) return;
-  if (el.matches('.spot,.pin')) returnTo = '.'+el.classList[0]+'[href="'+el.hash+'"]';
+  if (el.matches('.spot,.pin')) {
+    returnTo='.'+el.classList[0]+'[href="'+el.hash+'"]';
+    highlight=el.hash.slice(1);
+  }
   if (el.id==='reset') { query=''; home(); app.querySelector('input').focus(); }
   const {tab,days:windowDays,item,group} = el.dataset;
   if (tab) { selected=tab; detail('[data-tab="'+tab+'"]'); }
@@ -177,6 +209,8 @@ app.addEventListener('click', event => {
 await init();
 await initClub(hooks);
 window.addEventListener('hashchange', route);
+window.addEventListener('pagehide',()=>{homeMap?.destroy();closeMap();});
+window.addEventListener('pageshow',e=>{if(e.persisted) route();});
 route();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {
   const warning = document.createElement('p');
