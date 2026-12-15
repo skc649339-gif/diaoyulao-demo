@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 404" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="sea" x1=".2" y1="0" x2=".8" y2="1">
+    <stop stop-color="#72cdc4"/><stop offset="1" stop-color="#abe9d9"/>
+  </linearGradient>
+  <linearGradient id="land" x1="0" y1="0" x2="1" y2="1">
+    <stop stop-color="#c4e2a9"/><stop offset="1" stop-color="#e9edc1"/>
+  </linearGradient>
+  <pattern id="wave" width="67" height="45" patternUnits="userSpaceOnUse">
+    <path d="M6 14q4 4 8 0q4 4 8 0m19 19q4 4 8 0q4 4 8 0" stroke="white" stroke-opacity=".45" stroke-width="2" fill="none"/>
+  </pattern>
+  <path id="coast" d="M-20 -18H610V111Q561 94 553 68C536 19 470 12 440 45S424 161 358 158C302 155 333 93 274 99C198 106 228 209 159 225S40 183 -20 231ZM-20 285C22 217 132 302 214 254C286 213 230 154 279 152S253 259 402 231Q476 216 470 109Q466 66 509 78C522 135 592 145 618 154V192Q511 164 534 220C552 263 619 204 620 260V420H-20Z"/>
+  <g id="fir">
+    <ellipse cy="1" rx="11" ry="4" fill="#4a9365" opacity=".26"/>
+    <path d="M0 -12V2" stroke="#786343" stroke-width="3"/>
+    <path d="M0 -35L-10 -14H-6L-13 -6Q-1 -1 13 -6L6 -14H10Z" fill="#398568"/>
+    <path d="M0 -35L-10 -14H-6L-13 -6L0 -4Z" fill="#6aaf76"/>
+  </g>
+  <g id="wood"><use href="#fir" x="-13" y="-6"/><use href="#fir" x="15" y="-11"/><use href="#fir" y="6"/></g>
+  <g id="hill">
+    <path d="M-74 0L-33 -44L-21 -32L3 -71L28 -27L46 -39L78 0Z" fill="#96c495"/>
+    <path d="M-74 0L-33 -44L-39 -11L-20 -30L0 -70L-5 -32L-36 0Z" fill="#71ac88"/>
+    <path d="M-12 -46L3 -71L15 -49L5 -53L0 -49L-5 -52Z" fill="#f1f3d5"/>
+  </g>
+</defs>
+<rect width="600" height="404" fill="url(#sea)"/><rect width="600" height="404" fill="url(#wave)"/>
+<use href="#coast" fill="none" stroke="#fff" stroke-width="28" stroke-opacity=".28"/>
+<use href="#coast" fill="url(#land)" stroke="#f9f6cc" stroke-width="8"/>
+<g fill="none" stroke="#a7ce90" stroke-width="2" opacity=".7">
+  <path d="M-4 50Q129 95 194 8T370 14T456 -15M-4 60Q129 105 194 18T370 24T456 -5M-4 70Q129 115 194 28T370 34T456 5"/>
+  <path d="M121 420Q129 321 236 344S310 280 402 287S530 356 621 261M127 438Q135 339 242 362S316 298 408 305S536 374 627 279M110 402Q118 303 225 326S299 262 391 269S519 338 610 243"/>
+</g>
+<path d="M-30 143Q77 112 139 169T218 145T340 70T464 -16M42 436Q179 293 288 384T477 333T619 338" fill="none" stroke="#fffbe2" stroke-width="7"/>
+<g stroke="#b88951" stroke-width="7" fill="none">
+  <path d="M193 198l38 49M185 205l38 49M526 190l14 -31M534 194l14 -31"/>
+</g>
+<use href="#hill" x="281" y="81"/><use href="#hill" x="74" y="354"/>
+<use href="#wood" x="73" y="67"/><use href="#wood" x="37" y="178"/>
+<use href="#wood" x="564" y="71"/><use href="#wood" x="304" y="287"/>
+<use href="#wood" x="150" y="373"/><use href="#wood" x="407" y="386"/>
+<use href="#wood" x="562" y="311"/><use href="#wood" x="183" y="80"/>
+<g transform="translate(344 178) rotate(16)">
+  <path d="M0 0Q21 -12 40 0Q19 12 0 0" fill="#ea8346" stroke="#fffbdc" stroke-width="3"/>
+  <path d="M11 -4V4M26 -5V5" stroke="#885038" stroke-width="3"/>
+</g>
+<g stroke="#47846e" fill="none" stroke-width="2.5" stroke-linecap="round"><path d="M348 77q9 0 11 8q3 -8 11 -8m6 -16q6 0 8 6q2 -6 8 -6M215 366q8 0 10 7q3 -7 9 -7"/></g>
+</svg>

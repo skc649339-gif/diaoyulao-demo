@@ -1,0 +1,23 @@
+{
+  "name": "钓鱼佬 · 杭州演示",
+  "short_name": "钓鱼佬演示",
+  "lang": "zh-CN",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f7f8f3",
+  "background_color": "#f7f8f3",
+  "icons": [
+    {
+      "src": "art/icon192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "art/icon512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
